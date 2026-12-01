@@ -27,8 +27,16 @@ def main() -> None:
         "OUTPUT_DIR"
     ) or "/output"
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    # makefun anchor 73df6a28357e918ae51ce1445eefe2748e373b2f round 34445029
+    # Atomic write: stage to a temp file in the same directory, then
+    # os.replace so a failure mid-write never leaves a half-written entry.
+    out_path = os.path.join(out_dir, "entry.txt")
+    tmp_path = os.path.join(out_dir, ".entry.txt.tmp")
+    with open(tmp_path, "w", encoding="utf-8") as f:
         f.write(ENTRY)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp_path, out_path)
 
 
 if __name__ == "__main__":
